@@ -10,8 +10,8 @@ account.
 
 The action runs the multi-arch container image from
 [xSAVIKx/aws-emulator-docker](https://github.com/xSAVIKx/aws-emulator-docker). That
-image is tested on `linux/amd64` and `linux/arm64`, signed with cosign, and updated within
-one hour of each upstream release.
+image is tested on `linux/amd64` and `linux/arm64`, signed with cosign, and usually updated
+about one to two hours after each upstream release.
 
 Write-up with `docker run`, Compose, GitHub Actions and the gotchas:
 [Running AWS Emulator in Docker, on any arch, in CI](https://serhiichuk.dev/blog/aws-emulator-container-image/)
@@ -81,7 +81,7 @@ that digest before your tests use the emulator:
 ```yaml
       - uses: xSAVIKx/run-aws-emulator@v1
         id: emulator
-      - uses: sigstore/cosign-installer@756fe2d284c7292c4e9b62c8a28f1e5629c59532 # v4.1.3
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
       - run: |
           cosign verify "${{ steps.emulator.outputs.image-digest }}" \
             --certificate-identity 'https://github.com/xSAVIKx/aws-emulator-docker/.github/workflows/release.yml@refs/heads/main' \
@@ -108,7 +108,7 @@ Do not give it real AWS credentials or production data.
 | `region` | `us-east-1` | The value of `AWS_REGION` and `AWS_DEFAULT_REGION`. |
 | `telemetry` | `off` | Upstream emulator telemetry, `on` or `off`. `true`, `false`, `1` and `0` also work. |
 | `memory` | `2g` | The container memory limit. |
-| `wait-timeout` | `60` | Seconds to wait until the emulator is healthy. A whole number, 1 or more. |
+| `wait-timeout` | `60` | Seconds to wait until the emulator is healthy. A whole number from 1 to 999999. |
 | `pull` | `false` | Pull the image before the start, `true` or `false`. |
 | `engine` | (auto) | `docker` or `podman`. Empty means Docker if it is installed, else Podman. |
 
@@ -142,10 +142,11 @@ code change:
 `SSL_CERT_FILE` and `JAVA_TOOL_OPTIONS` point to combined trust files. Package downloads
 from the internet (Maven, NuGet, crates.io) keep working in the same job.
 
-The action sets these two variables only when it can make a complete file. If the runner
+The action sets these variables only when it can make a complete file. If the runner
 has no system CA bundle, the action does not set `SSL_CERT_FILE`. If the action cannot
 find the JDK `cacerts` file (in `$JAVA_HOME/lib/security` or `$JAVA_HOME/jre/lib/security`)
-or `keytool` fails, the action does not set `JAVA_TOOL_OPTIONS`. In each case, the log
+or `keytool` fails, the action does not set `JAVA_TOOL_OPTIONS` and
+`AWS_EMULATOR_JAVA_TRUSTSTORE`. In each case, the log
 shows a warning.
 
 Do not set `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` or `AWS_PROFILE` in the job. The

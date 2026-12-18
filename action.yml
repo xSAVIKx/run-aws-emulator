@@ -25,7 +25,7 @@ inputs:
     description: Container memory limit.
     default: 2g
   wait-timeout:
-    description: Seconds to wait until the emulator is healthy (a whole number, 1 or more).
+    description: Seconds to wait until the emulator is healthy (a whole number from 1 to 999999).
     default: "60"
   pull:
     description: Pull the image before the start ("true" or "false").
