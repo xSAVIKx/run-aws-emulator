@@ -156,9 +156,10 @@ SDKs use these before the emulator credentials file.
 
 - **S3:** use path-style addresses (`forcePathStyle`, `addressing_style: path`), because
   the endpoint is an IP address.
-- **SQS with the AWS SDK for JavaScript v3:** set `useQueueUrlAsEndpoint: false`. The
-  emulator returns queue URLs with the real AWS host, and without this option the SDK
-  sends SQS requests to real AWS.
+- **SQS with the AWS SDK for JavaScript v3:** set `useQueueUrlAsEndpoint: false`. Without
+  this option, the SDK sends SQS requests to the host in the queue URL. Old emulator
+  versions, for example 1.0.322, return the real AWS host there. New versions return the
+  local address, which does not work from another container.
 - **Use `127.0.0.1`, not `localhost`.** The certificate names `localhost` too, but some
   SDKs then use virtual-hosted S3 addresses such as `bucket.localhost`.
 - **Other containers** cannot call the emulator by a service name, because the certificate
