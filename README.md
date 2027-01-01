@@ -11,7 +11,7 @@ account.
 The action runs the multi-arch container image from
 [xSAVIKx/aws-emulator-docker](https://github.com/xSAVIKx/aws-emulator-docker). That
 image is tested on `linux/amd64` and `linux/arm64`, signed with cosign, and usually updated
-about one to two hours after each upstream release.
+3 to 7 hours after an upstream release.
 
 Write-up with `docker run`, Compose, GitHub Actions and the gotchas:
 [Running AWS Emulator in Docker, on any arch, in CI](https://serhiichuk.dev/blog/aws-emulator-container-image/)
@@ -157,9 +157,9 @@ SDKs use these before the emulator credentials file.
 - **S3:** use path-style addresses (`forcePathStyle`, `addressing_style: path`), because
   the endpoint is an IP address.
 - **SQS with the AWS SDK for JavaScript v3:** set `useQueueUrlAsEndpoint: false`. Without
-  this option, the SDK sends SQS requests to the host in the queue URL. Old emulator
-  versions, for example 1.0.322, return the real AWS host there. New versions return the
-  local address, which does not work from another container.
+  this option, the SDK sends SQS requests to the host in the queue URL. That host
+  depends on the emulator version, and a client cannot rely on it. For example, emulator
+  1.0.1534 returns `sqs.us-east-1.localhost`, and the SDK fails with `ENOTFOUND`.
 - **Use `127.0.0.1`, not `localhost`.** The certificate names `localhost` too, but some
   SDKs then use virtual-hosted S3 addresses such as `bucket.localhost`.
 - **Other containers** cannot call the emulator by a service name, because the certificate
