@@ -11,7 +11,7 @@ account.
 The action runs the multi-arch container image from
 [xSAVIKx/aws-emulator-docker](https://github.com/xSAVIKx/aws-emulator-docker). That
 image is tested on `linux/amd64` and `linux/arm64`, signed with cosign, and usually updated
-3 to 7 hours after an upstream release.
+within 7 hours of an upstream release.
 
 Write-up with `docker run`, Compose, GitHub Actions and the gotchas:
 [Running AWS Emulator in Docker, on any arch, in CI](https://serhiichuk.dev/blog/aws-emulator-container-image/)
@@ -147,7 +147,8 @@ has no system CA bundle, the action does not set `SSL_CERT_FILE`. If the action 
 find the JDK `cacerts` file (in `$JAVA_HOME/lib/security` or `$JAVA_HOME/jre/lib/security`)
 or `keytool` fails, the action does not set `JAVA_TOOL_OPTIONS` and
 `AWS_EMULATOR_JAVA_TRUSTSTORE`. In each case, the log
-shows a warning.
+shows a warning. If there is no `keytool`, the action does not set the two Java variables
+and shows no warning.
 
 Do not set `AWS_ACCESS_KEY_ID`, `AWS_SECRET_ACCESS_KEY` or `AWS_PROFILE` in the job. The
 SDKs use these before the emulator credentials file.
@@ -159,7 +160,8 @@ SDKs use these before the emulator credentials file.
 - **SQS with the AWS SDK for JavaScript v3:** set `useQueueUrlAsEndpoint: false`. Without
   this option, the SDK sends SQS requests to the host in the queue URL. That host
   depends on the emulator version, and a client cannot rely on it. For example, emulator
-  1.0.1534 returns `sqs.us-east-1.localhost`, and the SDK fails with `ENOTFOUND`.
+  1.0.1534 returns `sqs.us-east-1.localhost`, and the SDK fails with `ENOTFOUND`
+  when that name does not resolve.
 - **Use `127.0.0.1`, not `localhost`.** The certificate names `localhost` too, but some
   SDKs then use virtual-hosted S3 addresses such as `bucket.localhost`.
 - **Other containers** cannot call the emulator by a service name, because the certificate
